@@ -185,7 +185,7 @@ An end-to-end data analysis of **20 years of official climate data for Brazil (2
 
 ## Autor
 
-**Ykaro Ayres**, analista de dados
+**Ykaro Souza**, analista de dados
 [Portfólio](https://ykaro-ayres.github.io/Portifolio/) · [GitHub](https://github.com/Ykaro-Ayres)
 
 Se este projeto foi útil, deixe uma ⭐ no repositório.
