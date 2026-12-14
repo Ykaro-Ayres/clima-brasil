@@ -1,0 +1,10 @@
+# Dados brutos grandes (baixe nas fontes oficiais, ver README)
+data/raw/inmet/*.zip
+data/raw/mapbiomas/*.xlsx
+*.zip
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/

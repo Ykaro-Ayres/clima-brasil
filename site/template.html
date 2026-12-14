@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clima no Brasil 2007-2026</title>
+<meta name="claude:search" content="Página de apresentação de um projeto de análise de dados sobre o clima no Brasil de 2007 a 2026, com listras de aquecimento por estado, mapa animado ano a ano e gráficos sobre queimadas, chuva e desmatamento. Fundo escuro, estilo reportagem de dados. Também chamada de data story ou scrollytelling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1014;--bg2:#151a21;--ink:#f3efe9;--mut:#9aa3ad;--line:#2a313b;--hot:#ff4d3d;--sky:#8fd3ff;--leaf:#3fbf6f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:300;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.2vw,50px);max-width:20ch}
+p{max-width:64ch;margin:0 0 1em}
+a{color:var(--sky)}
+.band{padding-block:clamp(40px,6vw,96px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{color:var(--mut);font-size:clamp(17px,1.5vw,20px)}
+.note{color:var(--mut);font-size:14px}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-top:clamp(32px,5vw,72px)}
+.hero h1{font-size:clamp(40px,7.4vw,104px);max-width:14ch}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px 40px;margin:28px 0 36px}
+.kp b{display:block;font-weight:300;font-size:clamp(34px,4.2vw,56px);line-height:1}
+.kp span{color:var(--mut);font-size:15px}
+.kp .h b{color:var(--hot)}
+#stripes{display:grid;gap:2px}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px}
+.srow .lb{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .st{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));height:14px}
+.srow.br .st{height:72px;margin-bottom:10px}
+.srow.br .lb{color:var(--ink);font-size:15px}
+.srow.arc .lb{color:var(--ink)}
+.st i{display:block}
+.axis{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;margin-top:8px;font-size:13px;color:var(--mut)}
+.axis div{display:flex;justify-content:space-between}
+.leg{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:18px;flex-wrap:wrap}
+.leg i{display:inline-block;width:180px;height:10px;background:linear-gradient(90deg,#08306b,#2f7fd0,#9ecae1,#f5f1ea,#fcae91,#e0453a,#7f0d0d)}
+@media(max-width:600px){.srow,.axis{grid-template-columns:70px minmax(0,1fr)}.srow .st{height:10px}.srow.br .st{height:48px}}
+</style>
+<header class="band hero"><div class="in">
+  <h1>O Brasil está esquentando, estado por estado</h1>
+  <p class="lede">Vinte anos de medições horárias de mais de 600 estações do INMET, cruzadas com queimadas e desmatamento do INPE e com o uso do solo do MapBiomas. Cada listra abaixo é um ano: azul mais frio, vermelho mais quente que a média de 2008-2020.</p>
+  <div class="kp" id="kp"></div>
+  <div id="stripes"></div>
+  <div class="axis"><span></span><div><span>2007</span><span>2016</span><span>2026</span></div></div>
+  <div class="leg"><span>mais frio</span><i></i><span>mais quente</span><span>· estados em ordem de aquecimento, do maior para o menor · sem cor: sem dados suficientes</span></div>
+</div></header>
+
+<style>
+.mapw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:24px}
+#map{width:100%;aspect-ratio:1/1;max-height:640px}
+#map path{stroke:var(--bg);stroke-width:1;transition:fill .5s}
+#map path:hover{stroke:var(--ink);stroke-width:2}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button{background:var(--bg2);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:14px;margin:6px 0 20px}
+#play{width:48px;height:48px;border-radius:50%;border:0;background:var(--hot);color:#fff;font-size:18px;cursor:pointer;flex:none}
+#yr{flex:1;accent-color:var(--hot);height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#ano{font-size:clamp(56px,8vw,112px);font-weight:300;line-height:1}
+#mlab{color:var(--mut);margin:4px 0 18px}
+.rk{display:grid;gap:8px}
+.rk div{display:grid;grid-template-columns:130px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:15px}
+.rk em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.rk s{display:block;height:10px;border-radius:0 4px 4px 0;text-decoration:none}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .15s;z-index:9}
+#mleg{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:6px}
+#mleg i{width:160px;height:10px;display:inline-block}
+@media(max-width:820px){.mapw{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--bg2)"><div class="in">
+  <h2>Veja o país mudar ano a ano</h2>
+  <p class="lede">Aperte o play ou arraste a linha do tempo. Troque o indicador para ver chuva, fogo e vegetação nativa.</p>
+  <div class="mapw">
+    <div>
+      <div class="tabs" id="tabs"></div>
+      <div class="ctl"><button id="play" aria-label="Animar">▶</button><input id="yr" type="range" min="2007" max="2026" step="1" value="2024" aria-label="Ano"></div>
+      <svg id="map" role="img" aria-label="Mapa do Brasil por estado"></svg>
+      <div id="mleg"></div>
+    </div>
+    <div>
+      <div id="ano">2024</div>
+      <div id="mlab"></div>
+      <div class="rk" id="rk"></div>
+      <p class="note" id="mnote" style="margin-top:16px"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:28px}
+.bars{display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:15px}
+.bars s{display:block;height:14px;background:#5a6470;border-radius:0 4px 4px 0;text-decoration:none}
+.bars .a s{background:var(--hot)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(44px,5.5vw,72px);font-weight:300;line-height:1;color:var(--hot)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:110px minmax(0,1fr) 48px}}
+</style>
+<section class="band"><div class="in">
+  <h2>Os estados do arco do desmatamento lideram o aquecimento</h2>
+  <div class="two">
+    <div>
+      <p>Todos os 25 estados com série longa de estações aqueceram. Mato Grosso, Acre e Rondônia, no arco do desmatamento, lideram, com quase 0,5 °C por década.</p>
+      <div class="big" id="arco"></div>
+      <p class="note">média do arco (AC, RO, MT), contra <span id="dem"></span> nos demais estados</p>
+      <p class="note">Mas cuidado: comparando todos os estados, quem perdeu mais vegetação nativa não aqueceu mais (r ≈ −0,1). Na escala de estado, o efeito local do desmatamento não aparece separado do aquecimento geral.</p>
+      <p class="note">°C por década, tendência linear 2007-2026. Barras vermelhas: arco do desmatamento. Amapá e Roraima ficaram de fora por falta de estações com série longa.</p>
+    </div>
+    <div class="bars" id="tbars"></div>
+  </div>
+</div></section>
+
+<style>
+.pv{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin-bottom:6px}
+.pv i{display:block;border-radius:3px 3px 0 0}
+.pvl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:22px}
+.pvt{font-size:15px;margin-bottom:8px}
+#sc{width:100%;height:380px}
+#sc text{fill:var(--mut);font-size:12px}
+</style>
+<section class="band" style="background:var(--bg2)"><div class="in">
+  <h2>Em 2024, o fogo se descolou do desmatamento</h2>
+  <div class="two">
+    <div>
+      <p id="pvtxt"></p>
+      <div class="pvt">Desmatamento na Amazônia Legal (PRODES, km²)</div>
+      <div class="pv" id="pv1"></div><div class="pvl"><span>2007</span><span>2025</span></div>
+      <div class="pvt">Focos de calor na Amazônia Legal</div>
+      <div class="pv" id="pv2"></div><div class="pvl"><span>2007</span><span>2025</span></div>
+    </div>
+    <div>
+      <p>O que acompanha o fogo de um ano para outro é a <b>seca</b>. Cada ponto é um estado em um ano. Quando chove menos na estação seca (julho a outubro), os focos sobem.</p>
+      <svg id="sc" role="img" aria-label="Dispersão: chuva na estação seca contra focos de calor"></svg>
+      <p class="note" id="sctxt"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin-top:24px}
+.src b{display:block;font-weight:600;margin-bottom:4px}
+.src p{color:var(--mut);font-size:15px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.cta a{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600}
+.cta a+a{background:transparent;color:var(--ink);border:1px solid var(--line)}
+</style>
+<section class="band"><div class="in">
+  <h2>Como foi feito</h2>
+  <div class="src">
+    <div><b>Dados oficiais</b><p>INMET (dados horários de estações automáticas), INPE (PRODES Amazônia e Cerrado, Programa Queimadas) e MapBiomas Coleção 10.1.</p></div>
+    <div><b>Anomalia por estação</b><p>A rede do INMET passou de ~260 para ~630 estações. Cada estação é comparada com ela mesma (média 2008-2020), para que estações novas não criem tendências falsas.</p></div>
+    <div><b>Estatística</b><p>Tendência linear com intervalo de confiança de 95%, e regressão dos focos contra a chuva com efeito fixo de estado.</p></div>
+    <div><b>Limitações</b><p>Série de 20 anos, rede esparsa na Amazônia, alguns arquivos corrompidos em 2009, 2013 e 2025, e 2026 só até novembro. Associação não é causa.</p></div>
+  </div>
+  <div class="cta"><a href="https://github.com/Ykaro-Ayres/clima-brasil">Ver código no GitHub</a><a href="https://github.com/Ykaro-Ayres/clima-brasil/blob/main/notebooks/analise.ipynb">Ler a análise completa</a></div>
+</div></section>
+<footer class="band" style="padding-block:28px"><div class="in">Projeto de análise de dados por Ykaro · Python, pandas, statsmodels, D3 · Dados: INMET, INPE, MapBiomas</div></footer>
+<div id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const D = /*__DADOS__*/null;
+const R = D.res, $ = id => document.getElementById(id);
+const fmt = (x, n = 1, s = false) => (s && x > 0 ? '+' : '') + x.toFixed(n).replace('.', ',').replace('-', '−');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ARCO = ['AC', 'RO', 'MT'];
+const ANOS = d3.range(2007, 2027);
+const quente = d3.scaleLinear().domain([-.8, -.5, -.2, 0, .2, .5, .8]).range(['#08306b', '#2f7fd0', '#9ecae1', '#f5f1ea', '#fcae91', '#e0453a', '#7f0d0d']).clamp(true);
+const tip = $('tip');
+const mostra = (e, h) => { tip.innerHTML = h; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 14, innerWidth - 220) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+const some = () => tip.style.opacity = 0;
+
+// números do topo
+const t = R.tendencia_temp_brasil, fc = R.fogo_chuva;
+$('kp').innerHTML = [
+  ['h', fmt(t.por_decada, 2, true) + ' °C', 'por década, média dos estados (IC 95% ' + fmt(t.ic95[0], 2) + ' a ' + fmt(t.ic95[1], 2) + ')'],
+  ['', R.anos_mais_quentes[0][0], 'ano mais quente da série, ' + fmt(R.anos_mais_quentes[0][1], 2, true) + ' °C'],
+  ['', '+' + fmt(R.tendencia_dias35_brasil.por_decada, 0), 'dias por década com máxima acima de 35 °C'],
+  ['', '+' + fmt(100 * fc.efeito_seca_30pct, 0) + '%', 'de focos quando a estação seca tem 30% menos chuva'],
+].map(([c, b, s]) => `<div class="${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+
+// listras
+const ordem = D.tend.slice().sort((a, b) => b[2] - a[2]);
+const linha = (nome, vals, cls) => `<div class="srow ${cls}"><div class="lb">${esc(nome)}</div><div class="st">${ANOS.map((a, i) => {
+  const v = vals[i]; return `<i style="background:${v == null ? 'transparent' : quente(v)}" data-t="${esc(nome)} ${a}: ${v == null ? 'sem dados' : fmt(v, 2, true) + ' °C'}"></i>`; }).join('')}</div></div>`;
+const brv = ANOS.map(a => (D.br.find(r => r[0] === a) || [])[1] ?? null);
+$('stripes').innerHTML = linha('Brasil', brv, 'br') + ordem.map(([u, n]) => linha(n, ANOS.map(a => D.uf[u].ano[a]?.[0] ?? null), ARCO.includes(u) ? 'arc' : '')).join('');
+$('stripes').addEventListener('mousemove', e => { const d = e.target.dataset.t; d ? mostra(e, d) : some(); });
+$('stripes').addEventListener('mouseleave', some);
+
+// mapa
+const MET = [
+  { k: 'Temperatura', i: 0, lab: 'anomalia de temperatura (°C)', cor: quente, f: v => fmt(v, 2, true) + ' °C', leg: 'linear-gradient(90deg,#08306b,#9ecae1,#f5f1ea,#fcae91,#7f0d0d)', l: ['−0,8', '+0,8'], nota: 'Diferença em relação à média de 2008-2020 de cada estação. 2026 vai até novembro.' },
+  { k: 'Chuva', i: 1, lab: 'anomalia de chuva no ano (%)', cor: d3.scaleLinear().domain([-30, -10, 0, 10, 30]).range(['#8c3b0e', '#d9925b', '#f5f1ea', '#73b3e0', '#0b4f8a']).clamp(true), f: v => fmt(v, 0, true) + '%', leg: 'linear-gradient(90deg,#8c3b0e,#d9925b,#f5f1ea,#73b3e0,#0b4f8a)', l: ['−30%', '+30%'], nota: 'Só estações com os 12 meses medidos. 2026 ainda não fechou o ano.' },
+  { k: 'Fogo', i: 2, lab: 'focos de calor por mil km²', cor: d3.scaleSequentialSqrt([0, 120], d3.interpolateRgbBasis(['#1e232b', '#7a2a22', '#ff4d3d', '#ffb38a'])).clamp(true), f: v => fmt(v, 0), leg: 'linear-gradient(90deg,#1e232b,#7a2a22,#ff4d3d,#ffb38a)', l: ['0', '120+'], nota: 'Focos detectados pelo satélite de referência do INPE, por área do estado. 2026 vai até novembro.' },
+  { k: 'Vegetação', i: 3, lab: 'vegetação nativa (% da área)', cor: d3.scaleSequential([10, 95], d3.interpolateRgbBasis(['#3a2a1e', '#8a7a3a', '#3fbf6f', '#0f6b35'])), f: v => fmt(v, 0) + '%', leg: 'linear-gradient(90deg,#3a2a1e,#8a7a3a,#3fbf6f,#0f6b35)', l: ['10%', '95%'], nota: 'MapBiomas, florestas e formações naturais não florestais. Dados até 2024.' },
+];
+let m = MET[0], ano = 2024, timer = null;
+$('tabs').innerHTML = MET.map((x, i) => `<button id="tab-${i}" aria-pressed="${i === 0}">${x.k}</button>`).join('');
+const svg = d3.select('#map');
+const proj = d3.geoIdentity().reflectY(true);
+const path = d3.geoPath(proj);
+const desenha = () => {
+  const w = $('map').clientWidth, h = $('map').clientHeight;
+  proj.fitExtent([[8, 8], [w - 8, h - 8]], D.geo);
+  svg.attr('viewBox', `0 0 ${w} ${h}`).selectAll('path').data(D.geo.features).join('path').attr('d', path)
+    .on('mousemove', (e, f) => { const v = D.uf[f.id]?.ano[ano]?.[m.i]; mostra(e, `<b>${esc(D.uf[f.id]?.nome ?? f.id)}</b><br>${v == null ? 'sem dados' : m.f(v)}`); })
+    .on('mouseleave', some);
+  pinta();
+};
+const pinta = () => {
+  if (m.i === 3 && ano > 2024) ano = 2024;
+  $('yr').value = ano; $('ano').textContent = ano; $('mlab').textContent = m.lab;
+  svg.selectAll('path').attr('fill', f => { const v = D.uf[f.id]?.ano[ano]?.[m.i]; return v == null ? '#262b33' : m.cor(v); });
+  const top = Object.entries(D.uf).map(([u, d]) => [d.nome, d.ano[ano]?.[m.i]]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const mx = d3.max(top, r => Math.abs(r[1])) || 1;
+  $('rk').innerHTML = top.map(([n, v]) => `<div><span>${esc(n)}</span><s style="width:${Math.max(2, 100 * Math.abs(v) / mx)}%;background:${m.cor(v)}"></s><em>${m.f(v)}</em></div>`).join('');
+  $('mnote').textContent = m.nota;
+  $('mleg').innerHTML = `<span>${m.l[0]}</span><i style="background:${m.leg}"></i><span>${m.l[1]}</span>`;
+};
+const ro = new ResizeObserver(desenha); ro.observe($('map'));
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m = MET[+b.id.split('-')[1]]; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); pinta(); });
+$('yr').addEventListener('input', e => { ano = +e.target.value; pinta(); });
+const para = () => { clearInterval(timer); timer = null; $('play').textContent = '▶'; };
+$('play').addEventListener('click', () => {
+  if (timer) return para();
+  const fim = m.i === 3 ? 2024 : 2026;
+  if (ano >= fim) ano = 2006;
+  $('play').textContent = '❚❚';
+  timer = setInterval(() => { ano++; pinta(); if (ano >= fim) para(); }, 900);
+});
+
+// tendência por estado
+const tb = D.tend.slice().sort((a, b) => b[2] - a[2]);
+const tmx = d3.max(tb, r => r[2]);
+$('tbars').innerHTML = tb.map(([u, n, v]) => `<div class="${ARCO.includes(u) ? 'a' : ''}"><span>${esc(n)}</span><s style="width:${100 * v / tmx}%"></s><em>${fmt(v, 2, true)}</em></div>`).join('');
+const arc = d3.mean(D.tend.filter(r => ARCO.includes(r[0])), r => r[2]), dem = d3.mean(D.tend.filter(r => !ARCO.includes(r[0])), r => r[2]);
+$('arco').textContent = fmt(arc, 2, true) + ' °C'; $('dem').textContent = fmt(dem, 2, true) + ' °C';
+
+// prodes x focos
+const pv = D.prodes.filter(r => r[0] <= 2025);
+const barras = (id, idx, cor) => { const mx = d3.max(pv, r => r[idx]); $(id).innerHTML = pv.map(r => `<i style="height:${100 * r[idx] / mx}%;background:${r[0] === 2024 ? cor : '#4a525d'}" data-t="${r[0]}: ${r[idx].toLocaleString('pt-BR')}${idx === 1 ? ' km²' : ' focos'}"></i>`).join(''); };
+barras('pv1', 1, 'var(--leaf)'); barras('pv2', 2, 'var(--hot)');
+['pv1', 'pv2'].forEach(id => { $(id).addEventListener('mousemove', e => { const d = e.target.dataset.t; d ? mostra(e, d) : some(); }); $(id).addEventListener('mouseleave', some); });
+$('pvtxt').innerHTML = `Em 2024, o desmatamento na Amazônia Legal estava <b>${fmt(-100 * R.prodes_2024_vs_2019, 0)}% abaixo</b> de 2019. Os focos de calor estavam <b style="color:var(--hot)">${fmt(100 * R.focos_2024_vs_2019, 0)}% acima</b>, num ano de seca extrema. As duas séries andam pouco juntas (r = ${fmt(R.corr_prodes_focos_amz, 2)}).`;
+
+// dispersão chuva x focos
+const sc = d3.select('#sc');
+const scDraw = () => {
+  const w = $('sc').clientWidth, h = $('sc').clientHeight, mg = { l: 56, r: 14, t: 10, b: 36 };
+  const pts = D.fogo.filter(r => r[2] != null);
+  const x = d3.scaleLinear([-100, 150], [mg.l, w - mg.r]).clamp(true), y = d3.scaleLinear(d3.extent(pts, r => r[3]), [h - mg.b, mg.t]).nice();
+  sc.attr('viewBox', `0 0 ${w} ${h}`).selectAll('*').remove();
+  sc.append('g').attr('transform', `translate(0,${h - mg.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d => d + '%')).call(g => g.selectAll('line,path').attr('stroke', '#3a424d'));
+  sc.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => (d > 0 ? '+' : '') + d + '%')).call(g => g.selectAll('line,path').attr('stroke', '#3a424d'));
+  sc.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', mg.t).attr('y2', h - mg.b).attr('stroke', '#3a424d');
+  sc.append('line').attr('x1', mg.l).attr('x2', w - mg.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', '#3a424d');
+  sc.append('g').selectAll('circle').data(pts).join('circle')
+    .attr('cx', r => x(r[2])).attr('cy', r => y(r[3])).attr('r', 4)
+    .attr('fill', r => r[2] < 0 && r[3] > 0 ? '#ff4d3d' : '#8fd3ff').attr('fill-opacity', .55)
+    .on('mousemove', (e, r) => mostra(e, `<b>${esc(D.uf[r[0]]?.nome ?? r[0])} ${r[1]}</b><br>chuva jul-out ${fmt(r[2], 0, true)}%<br>focos ${fmt(r[3], 0, true)}% vs. média`)).on('mouseleave', some);
+  sc.append('text').attr('x', w - mg.r).attr('y', h - 4).attr('text-anchor', 'end').text('chuva na estação seca vs. normal');
+  sc.append('text').attr('x', mg.l + 6).attr('y', mg.t + 12).text('focos vs. média do estado');
+};
+const ro2 = new ResizeObserver(scDraw); ro2.observe($('sc'));
+$('sctxt').textContent = `Regressão com efeito fixo de estado (n = ${fc.n}): cada ponto percentual a menos de chuva na estação seca vem com ${fmt(-100 * fc.coef_log_por_pp, 2)}% mais focos (p < 0,001). Em vermelho, anos mais secos e com mais fogo que o normal. Poucos casos acima de +150% de chuva aparecem na borda direita.`;
+}
+</script>
+</body>
+</html>
